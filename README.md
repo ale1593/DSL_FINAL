@@ -1,63 +1,70 @@
 # Regresión lineal simple en Go
 
-Aplicación de línea de comandos para calcular una regresión lineal simple por Mínimos Cuadrados Ordinarios (MCO), junto con pruebas unitarias y escenarios Gherkin ejecutados con Godog.
+Aplicación de línea de comandos para calcular una regresión lineal simple por Mínimos Cuadrados Ordinarios (MCO). El proyecto incluye pruebas unitarias y escenarios Gherkin ejecutados con Godog.
 
 ## Requisitos previos
 
-- Windows y PowerShell.
-- Go 1.22 o superior. La versión mínima del módulo está declarada en `go.mod`.
-- Conexión a Internet la primera vez que se descarguen las dependencias.
+- Git, para clonar el repositorio.
+- Go 1.22 o superior, según la directiva del módulo en `go.mod`.
+- Conexión a Internet para descargar Godog y las dependencias del módulo.
+- Windows PowerShell para los comandos principales de esta guía. También se incluyen equivalencias para Linux y macOS.
 
-Comprueba que Go está instalado:
+Comprueba las herramientas instaladas:
 
 ```powershell
+git --version
 go version
 ```
 
-El proyecto declara Godog v0.16.0 en `go.mod`; no es necesario instalar un ejecutable Godog por separado.
+Godog v0.16.0 ya está declarado como dependencia del proyecto. No se necesita instalar un ejecutable Godog por separado.
 
-## Abrir la terminal en la raíz del proyecto
+## 1. Clonar el repositorio
 
-En Visual Studio Code, abre la carpeta `DSL_FINAL` y abre la terminal integrada con **Ctrl+`**. Selecciona PowerShell y cambia a la carpeta raíz:
+Abre PowerShell en el directorio donde quieras guardar el proyecto y ejecuta:
 
 ```powershell
-Set-Location 'C:\Users\ISABEL\Desktop\DSL_FINAL'
-Get-Location
+git clone https://github.com/ale1593/DSL_FINAL.git
+cd DSL_FINAL
 ```
 
-La carpeta actual debe contener `go.mod`, `principal.go` y `estudiantes.csv`. Puedes comprobarlo con:
+Confirma que estás en la raíz del proyecto:
 
 ```powershell
+Get-Location
 Get-ChildItem
 ```
 
-## Descargar dependencias
+En esa carpeta deben estar `go.mod`, `principal.go`, `estudiantes.csv` y la carpeta `features`.
 
-Desde la raíz del proyecto, descarga Godog y las dependencias declaradas por el módulo:
+## 2. Descargar las dependencias
+
+Desde la raíz del proyecto, ejecuta:
 
 ```powershell
 go mod download
 ```
 
-## Compilar en Windows
+Go descargará Godog y las demás dependencias declaradas por el módulo.
 
-En la raíz del proyecto, compila el programa como `regresion.exe`:
+## 3. Compilar en Windows
+
+Genera el ejecutable en la carpeta actual:
 
 ```powershell
 go build -o regresion.exe .
 ```
 
-Si la compilación termina correctamente, PowerShell vuelve al prompt sin mostrar errores y el ejecutable queda en la carpeta raíz. `regresion.exe` es un archivo generado, no código fuente.
+Si la compilación termina sin errores, el archivo `regresion.exe` estará en la raíz del proyecto.
 
-## Ejecutar el programa compilado
+## 4. Ejecutar el programa
 
-Ejecuta el programa usando el CSV de ejemplo:
+Ejecuta el programa compilado con el CSV incluido en el repositorio:
 
 ```powershell
 .\regresion.exe --input estudiantes.csv
 ```
 
-El archivo debe tener los encabezados `horas,nota`. Para el dataset del proyecto, la salida incluye:
+El CSV requiere las columnas `horas,nota`. Para el dataset del proyecto, la salida incluye:
 
 ```text
 Observaciones cargadas: n = 4
@@ -72,31 +79,29 @@ MSE: 0.45
 R²: 0.930769
 ```
 
-R² se muestra con seis cifras decimales; `0.930769` redondeado a cuatro decimales es `0.9308`. SCE aparece como `1.8`, equivalente a `1.80`. También se muestran la tabla de predicciones y errores para las cuatro observaciones de entrenamiento.
+R² se imprime con seis decimales (`0.930769`), que redondeado a cuatro decimales es `0.9308`. SCE aparece como `1.8`, equivalente a `1.80`. La salida también incluye las predicciones y errores para las observaciones de entrenamiento.
 
-La CLI actual no tiene una opción para pedir una predicción nueva como X = 5. Ese valor está comprobado por `TestPredecir` y por un escenario Godog; no forma parte de la salida de este comando.
+La aplicación de línea de comandos no acepta actualmente un argumento para solicitar una predicción nueva en X = 5. Ese caso se verifica mediante las pruebas unitarias y Gherkin.
 
-## Ejecutar pruebas unitarias y Gherkin
+## 5. Ejecutar las pruebas unitarias y Gherkin
 
-Ejecuta todas las pruebas de Go del proyecto:
+Para ejecutar todas las pruebas del módulo:
 
 ```powershell
 go test ./...
 ```
 
-Esto incluye las pruebas unitarias definidas en `pruebas_regresion_test.go` y la prueba Godog definida en `godog_test.go`, que carga los escenarios de `features`.
+Este comando ejecuta las pruebas unitarias de `pruebas_regresion_test.go` y la suite Godog de `godog_test.go`. Si todo pasa, Go informa `ok`; si una prueba falla, informa `FAIL` y devuelve un código de salida distinto de cero.
 
-Si las pruebas pasan, Go muestra `ok` para el módulo y termina sin error. Si alguna falla, aparecerán mensajes `FAIL` y el comando terminará con código distinto de cero.
+## 6. Ejecutar específicamente Godog
 
-## Ejecutar específicamente las pruebas Godog
-
-Ejecuta la integración BDD de forma explícita y con salida detallada:
+Para ejecutar los escenarios Gherkin con salida detallada:
 
 ```powershell
 go test -run TestGodog -v
 ```
 
-La suite está configurada para cargar `features` y ejecutar los cinco archivos:
+La suite busca los escenarios en `features` y ejecuta estos cinco archivos:
 
 - `features/carga_datos.feature`
 - `features/promedios_desviaciones.feature`
@@ -104,9 +109,33 @@ La suite está configurada para cargar `features` y ejecutar los cinco archivos:
 - `features/predicciones_errores.feature`
 - `features/coeficiente_determinacion.feature`
 
-Godog muestra los escenarios y pasos; la confirmación final indica cuántos pasaron. Un escenario o paso marcado como fallido, indefinido o pendiente requiere atención. La suite usa modo estricto, por lo que pasos indefinidos o pendientes hacen fallar la prueba.
+Cuando los escenarios pasan, la salida muestra el resumen de escenarios y pasos aprobados. La suite está configurada en modo estricto; los pasos fallidos, indefinidos o pendientes hacen que la prueba falle.
 
-## Resultados matemáticos de referencia
+## Linux y macOS
+
+Los mismos comandos de clonación, dependencias y pruebas funcionan en una terminal Bash:
+
+```bash
+git clone https://github.com/ale1593/DSL_FINAL.git
+cd DSL_FINAL
+go mod download
+```
+
+Para compilar y ejecutar en Linux o macOS, usa un nombre de ejecutable sin la extensión `.exe`:
+
+```bash
+go build -o regresion .
+./regresion --input estudiantes.csv
+```
+
+Las pruebas son iguales:
+
+```bash
+go test ./...
+go test -run TestGodog -v
+```
+
+## Resultados de referencia
 
 Para `X = [1, 2, 3, 4]` y `Y = [3, 5, 6, 10]`, las pruebas verifican:
 
